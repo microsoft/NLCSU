@@ -41,9 +41,7 @@ SOFTWARE.
     button:focus-visible,a:focus-visible{outline:3px solid #347ba9;outline-offset:4px}
     [hidden]{display:none!important}
     .wrap{width:min(1600px,calc(100% - 40px));margin-inline:auto}
-    .map-heading{padding:18px 20px 12px;border-bottom:1px solid var(--line)}
-    .map-heading h1{margin:0 0 5px;font-size:20px;letter-spacing:-.3px}
-    .map-heading p{margin:0;color:var(--muted);font-size:13px}
+    .map-heading{padding:8px;font-size:clamp(14px,4.5vw,18px);letter-spacing:-.3px;text-align:center}
     .map-legend{padding:12px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
     .map-legend summary{cursor:pointer;color:var(--teal);font-weight:600}
     .map-legend dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 16px;margin:12px 0 0}
@@ -1030,15 +1028,11 @@ SOFTWARE.
       previewNeedsPointerMovement = false;
       const card = element("section", "map-card");
       card.setAttribute("aria-label", "Fabric access diagram");
-      const mapHeading = element("div", "map-heading");
-      const mapHelp = element("p", "", "Follow the map from identity to an item family. Hover or focus for a preview; open a card for full guidance in a new tab. Scroll the map sideways on smaller screens.");
-      mapHelp.id = "map-help";
-      mapHeading.append(element("h1", "", "Follow the access path"), mapHelp);
+      const mapHeading = element("h1", "map-heading", "How workspace roles, item permissions, and data access work together");
       const viewport = element("div", "map-viewport");
       viewport.tabIndex = 0;
       viewport.setAttribute("role", "region");
       viewport.setAttribute("aria-label", "Access map; scroll horizontally to explore all six item families");
-      viewport.setAttribute("aria-describedby", "map-help");
       const canvas = element("div", "graph-canvas");
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("class", "graph-lines");
