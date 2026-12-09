@@ -168,7 +168,7 @@ SOFTWARE.
   <script type="application/json" id="atlas-data">
 {
   "name":"Fabric Access Atlas",
-  "reviewed":"18 November 2026",
+  "reviewed":"9 December 2026",
   "map":{
     "essentials":["identity","workspace-capabilities","item-access","effective-access"],
     "families":["lakehouse-family","sql-family","bi-family","execution-family","realtime-family","other-items"]
@@ -200,7 +200,20 @@ SOFTWARE.
     "s24":{"title":"Eventstream source authoring prerequisites","url":"https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-manage-eventstream-sources"},
     "s25":{"title":"Environment sharing and workspace-default restrictions","url":"https://learn.microsoft.com/en-us/fabric/data-engineering/create-and-use-environment"},
     "s26":{"title":"User data functions: editing, publishing and execution","url":"https://learn.microsoft.com/en-us/fabric/data-engineering/user-data-functions/user-data-functions-portal-editor"},
-    "s27":{"title":"Workspace and item permission inheritance","url":"https://learn.microsoft.com/en-us/fabric/security/permission-model"}
+    "s27":{"title":"Workspace and item permission inheritance","url":"https://learn.microsoft.com/en-us/fabric/security/permission-model"},
+    "s28":{"title":"OneLake RLS/CLS requirements and limitations","url":"https://learn.microsoft.com/en-us/fabric/onelake/security/table-column-row-security#column-level-and-row-level-security"},
+    "s29":{"title":"SQL endpoint limitations and supported identities","url":"https://learn.microsoft.com/en-us/fabric/onelake/security/sql-analytics-endpoint-onelake-security#limitations"},
+    "s30":{"title":"Spark requirements for OneLake security","url":"https://learn.microsoft.com/en-us/fabric/data-engineering/spark-onelake-security"},
+    "s31":{"title":"Foundry IQ OneLake file indexing","url":"https://learn.microsoft.com/en-us/azure/search/search-how-to-index-onelake-files"},
+    "s32":{"title":"Notebook activity authentication","url":"https://learn.microsoft.com/en-us/fabric/data-factory/notebook-activity#configure-notebook-settings"},
+    "s33":{"title":"Fabric REST API identity support","url":"https://learn.microsoft.com/en-us/rest/api/fabric/articles/identity-support"},
+    "s34":{"title":"Copy job execution API permissions","url":"https://learn.microsoft.com/en-us/rest/api/fabric/copyjob/background-jobs/run-on-demand-execute#permissions"},
+    "s35":{"title":"SQL endpoint mode-switch considerations","url":"https://learn.microsoft.com/en-us/fabric/onelake/security/sql-analytics-endpoint-onelake-security#considerations-when-switching-between-modes"},
+    "s36":{"title":"OneLake shortcut authentication and permissions","url":"https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcut-security"},
+    "s37":{"title":"Direct Lake on SQL query behavior and fallback","url":"https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-security-integration#how-queries-are-evaluated-in-direct-lake-on-sql"},
+    "s38":{"title":"OneLake role limits and propagation","url":"https://learn.microsoft.com/en-us/fabric/onelake/security/data-access-control-model#onelake-security-limitations"},
+    "s39":{"title":"Item sharing limitations and revocation","url":"https://learn.microsoft.com/en-us/fabric/fundamentals/share-items#considerations-and-limitations"},
+    "s40":{"title":"User data function invocation requirements","url":"https://learn.microsoft.com/en-us/fabric/data-engineering/user-data-functions/generate-invocation-code"}
   },
   "topics":[
     {
@@ -210,16 +223,16 @@ SOFTWARE.
       "sections":[
         {"heading":"Start with the signed-in identity","paragraphs":["Fabric authenticates a Microsoft Entra user or application. Permissions assigned directly or through its groups determine what that identity can access."]},
         {"heading":"Follow the access path","bullets":["Find the applicable workspace roles and item shares.","Choose the item and the action: view, edit, run or share.","Check the data and connection permissions for that action."]},
-        {"heading":"Include group access","paragraphs":["Review direct assignments and group memberships together. Removing a personal item share leaves access provided by another group or workspace assignment in place."]}
+        {"heading":"Include group access","paragraphs":["Review direct assignments and group memberships together. Removing a personal item share leaves access provided by another group or workspace assignment in place."],"sources":["s38","s29"]}
       ],
       "sources":["s1","s2"],"related":["workspace-capabilities","item-access","effective-access","notebook-item","model-live"]
     },
     {
       "id":"workspace-capabilities","label":"Workspace roles","title":"The four workspace roles","family":null,"parents":["identity"],
       "summary":"A workspace role gives a person a working role across the workspace and its items.",
-      "previewBullets":["Admin: manage the workspace, its content and access.","Member: create/edit content, share it and add people with lower roles.","Contributor: create, edit and run supported items.","Viewer: view content, read permitted data and see execution results."],
+      "previewBullets":["Admin: manage the workspace, its content and access.","Member: author and share content; add users as Member or lower.","Contributor: create, edit and run supported items.","Viewer: view content, read permitted data and see execution results."],
       "sections":[
-        {"heading":"Default workspace capabilities","table":{"caption":"Capabilities inherited across supported workspace items. Each item's topic explains its concrete permissions.","headers":["Role","View/open","Create/edit","Run supported jobs","Reshare by default","Update/delete workspace"],"rows":[["Admin",true,true,true,true,true],["Member",true,true,true,true,false],["Contributor",true,true,true,false,false],["Viewer",true,false,false,false,false]]},"note":"A supported item grant can add a capability, such as notebook Execute for a Viewer. Member can add people with lower roles; Admin manages existing role assignments and adds Admins."},
+        {"heading":"Default workspace capabilities","table":{"caption":"Capabilities inherited across supported workspace items. Each item's topic explains its concrete permissions.","headers":["Role","View/open","Create/edit","Run supported jobs","Reshare by default","Update/delete workspace"],"rows":[["Admin",true,true,true,true,true],["Member",true,true,true,true,false],["Contributor",true,true,true,false,false],["Viewer",true,false,false,false,false]]},"note":"A supported item grant can add a capability, such as notebook Execute for a Viewer. Members can add users as Member or lower; only Admins can change existing assignments or add Admins."},
         {"heading":"Choose the collaboration scope","paragraphs":["Use workspace roles for people who work across the workspace. Use supported item sharing for people who need selected content.","If direct assignments and group memberships provide several workspace roles, the highest role applies. A narrower item share leaves those inherited capabilities in place."]},
         {"heading":"Find the item's inherited permissions","paragraphs":["Every item topic includes Workspace inheritance. Data items describe their SQL and OneLake rights; models describe Read, Build, Reshare and Write; execution items describe viewing, editing and running.","The applicable data engine determines how its policies affect each role. Test reader scenarios with the intended consumer identity."]}
       ],
@@ -242,7 +255,7 @@ SOFTWARE.
       "previewBullets":["Review inherited workspace access and direct item grants together.","Choose the item family for its four-role inheritance and supported actions.","Check the effective reader's data, execution and connection permissions."],
       "sections":[
         {"heading":"Alternative sources of access","paragraphs":["A user can obtain item entry through workspace-inherited access, a supported explicit share, or both.","An item-only consumer can open the shared item while the rest of the workspace stays unavailable."]},
-        {"heading":"Removing one path may leave another","paragraphs":["If Viewer already grants access to the item, removing a direct Read share does not remove that inherited access. Review every direct, workspace and group assignment.","An explicit Read-only item share also does not reduce a Contributor's inherited capabilities."]},
+        {"heading":"Removing one path may leave another","paragraphs":["If Viewer already grants access to the item, removing a direct Read share does not remove that inherited access. Review every direct, workspace and group assignment.","An explicit Read-only item share also does not reduce a Contributor's inherited capabilities."],"sources":["s39","s38"]},
         {"heading":"Continue through the data path","paragraphs":["After item entry, SQL, OneLake and semantic models evaluate the requested action using their own permission and policy rules. Include the effective source identity, connection rights and workload prerequisites."]},
         {"heading":"Four useful questions","bullets":["Does this person need the whole workspace or one item?","Can this principal open the specific item?","Which underlying data may the effective identity read?","What can that identity do through this engine or execution path?"]},
         {"heading":"Follow a family","paragraphs":["Choose Lakehouse/OneLake, SQL data items, Power BI, Execution, Real-Time or Other items. Each branch explains its inherited permissions, sharing choices and data dependencies."]}
@@ -253,11 +266,11 @@ SOFTWARE.
       "id":"lakehouse-family","label":"Lakehouse & OneLake","title":"Lakehouse and OneLake access paths","family":"lakehouse-family","parents":["effective-access"],
       "oneLake":{"roles":"supported","note":"Lakehouse supports Read and ReadWrite roles. ReadWrite roles cannot include RLS/CLS. The other documented role hosts are mirrored databases, mirrored catalogs and Azure Databricks mirrored catalogs (Read)."},
       "summary":"Read a Lakehouse through OneLake/Spark or its SQL analytics endpoint. The SQL route branches into delegated identity and user's identity modes.",
-      "previewBullets":["Admin, Member and Contributor inherit SQL and OneLake access.","Viewer inherits SQL reading; broad OneLake ReadAll requires another grant.","Choose the data route to see which identity and policies apply."],
+      "previewBullets":["Admin, Member and Contributor inherit SQL and OneLake access.","Viewer inherits SQL ReadData, not OneLake ReadAll.","Choose the data route to see which identity and policies apply."],
       "inheritance":[{"heading":"Lakehouse","items":["Lakehouse"],"sources":["s1","s3"],"table":{"caption":"Default Lakehouse permissions inherited from the workspace role.","headers":["Workspace role","Read","ReadData: SQL","ReadAll: OneLake/Spark","Write","Reshare"],"rows":[["Admin",true,true,true,true,true],["Member",true,true,true,true,true],["Contributor",true,true,true,true,false],["Viewer",true,true,false,false,false]]},"paragraphs":["OneLake security roles and the chosen SQL endpoint mode determine how data policies are enforced. A direct item or OneLake grant can add access to these defaults."]}],
       "sections":[
         {"heading":"Two main reading routes","bullets":["OneLake/Spark: follow OneLake authorization, effective identity and engine support.","SQL analytics endpoint: choose delegated identity or user's identity and follow that mode's authority."]},
-        {"heading":"Choose the scope when sharing","paragraphs":["Sharing a Lakehouse also shares its associated SQL analytics endpoint. Add ReadData for broad SQL reading or ReadAll for OneLake/Spark reading, or use granular policies for selected data.","Lakehouse SQL endpoints provide read-only table data. Running Spark code also requires execution rights on the notebook or job."]}
+        {"heading":"Choose the scope when sharing","paragraphs":["Sharing a Lakehouse also shares its SQL analytics endpoint. Use ReadData for broad SQL reading in delegated mode, ReadAll for OneLake/Spark reading, or granular grants for selected data.","Lakehouse SQL endpoints provide read-only table data. Running Spark code also requires execution rights on the notebook or job."]}
       ],
       "sources":["s1","s3","s4","s5","s7"],"related":["lh-onelake","lh-sql","sql-database"]
     },
@@ -280,8 +293,8 @@ SOFTWARE.
       "summary":"With OneLake security enabled, a reader's ReadAll grant reaches data through DefaultReader if that role still grants access. A targeted OneLake role need not require ReadAll.",
       "sections":[
         {"heading":"Roles define data access","paragraphs":["OneLake roles can scope access to tables, folders, rows and columns where supported. Include every effective role, not just the narrow role you intended to demonstrate.","Roles support granting access. Deny-by-default is not the same thing as a SQL-style Deny role."]},
-        {"heading":"ReadAll and DefaultReader","paragraphs":["With OneLake security enabled, a reader's ReadAll permission is evaluated through granting roles, commonly DefaultReader. Changing or removing that role can change access while ReadAll remains assigned.","An explicit OneLake role can grant targeted data access without adding broad ReadAll. When security is off, ReadAll is the broad reading path.","Admin, Member and Contributor have elevated access through Write. User-mode policies and documented engine exceptions still need evaluation on the actual route."]},
-        {"heading":"Combining roles","paragraphs":["Within a role, object, row and column constraints combine. OneLake generally unions access across roles, and row predicates can broaden through OR.","SQL analytics endpoint CLS can use stricter intersections of column allowlists. Follow the composition rule for the actual engine."]}
+        {"heading":"ReadAll and DefaultReader","paragraphs":["With OneLake security enabled, a reader's ReadAll permission is evaluated through granting roles, commonly DefaultReader. Changing or removing that role can change access while ReadAll remains assigned.","An explicit OneLake role can grant targeted data access without adding broad ReadAll. When security is off, ReadAll is the broad reading path.","Admin, Member and Contributor have elevated access through Write."]},
+        {"heading":"Combining roles","sources":["s28"]}
       ],
       "sources":["s4","s5","s6"],"related":["lh-engine","lh-raw","lh-user"]
     },
@@ -290,10 +303,10 @@ SOFTWARE.
       "oneLake":{"filtering":"supported","note":"The documented filtering engines include Spark notebooks, user-identity SQL endpoints, Direct Lake on OneLake, Eventhouse and Graph."},
       "previewBullets":["Supported Spark and user-identity SQL paths can return filtered data.","Effective roles determine the available rows and columns.","Validate the result with the intended consumer identity."],
       "inheritanceFrom":"lakehouse-family",
-      "summary":"Supported engines can enforce OneLake RLS and CLS while reading, returning only permitted rows and columns. Engine configuration and feature support still matter.",
+      "summary":"Supported engines can enforce OneLake RLS and CLS. Query behavior depends on the engine and its configuration.",
       "sections":[
         {"heading":"Read the authorized rows and columns","paragraphs":["A supported query engine applies the effective OneLake policies at query time. This includes supported Spark notebook paths and SQL analytics endpoints configured for user's identity.","A NorthReader role can permit North records and public columns. The result depends on all effective grants and engine behavior."]},
-        {"heading":"Check engine support","paragraphs":["Use an engine documented to enforce the configured policies, and validate the output with the intended consumer identity."]}
+        {"heading":"Check engine support","paragraphs":["Validate the query with the intended consumer identity."],"sources":["s30","s28","s31"]}
       ],
       "sources":["s4","s5","s6"],"related":["lh-raw","lh-user","model-live"]
     },
@@ -313,11 +326,11 @@ SOFTWARE.
       "id":"lh-sql","label":"SQL analytics endpoint","title":"SQL analytics endpoint identity modes","family":"lakehouse-family","parents":["lakehouse-family"],
       "oneLake":{"roles":"not-listed","filtering":"conditional","note":"OneLake table policies are applied in user's identity mode. Delegated mode authorizes the consumer through SQL instead."},
       "inheritance":[{"heading":"Associated SQL analytics endpoint","items":["SQLEndpoint"],"sources":["s1","s21","s5"],"table":{"headers":["Workspace role","Connect / Read","ReadData","SQL administration"],"rows":[["Admin",true,true,"CONTROL; workspace-wide monitoring"],["Member",true,true,"CONTROL"],["Contributor",true,true,"CONTROL"],["Viewer",true,true,"Reader"]]},"paragraphs":["The endpoint mode determines how table data is authorized: SQL in delegated mode, OneLake in user's identity mode. Table data stays read-only through this endpoint."]}],
-      "previewBullets":["All four workspace roles inherit endpoint entry and SQL reading.","Delegated identity: SQL authorizes the user; the owner reads OneLake.","User's identity: the user's OneLake policies govern table access."],
+      "previewBullets":["All four roles can connect; data access depends on the mode.","Delegated identity: SQL authorizes the user; the owner reads OneLake.","User's identity: the user's OneLake policies govern table access."],
       "summary":"The SQL endpoint has two identity modes. Delegated mode authorizes the end user in SQL; user's identity mode makes OneLake authoritative for table data.",
       "sections":[
         {"heading":"Compare the authority","table":{"caption":"Read on the associated Fabric item is still required for endpoint entry.","headers":["Question","Delegated identity","User's identity"],"rows":[["Identity reading OneLake","Item owner / delegated identity","Signed-in caller"],["Authority for end-user table access","SQL permissions and policies","OneLake roles and policies"],["Table-level SQL grants","SQL authorization path","Not the OneLake table authority"],["Views, functions and procedures","SQL permissions","SQL permissions can still apply"],["RLS / CLS","SQL-defined, where supported","OneLake-defined, where supported"]]}},
-        {"heading":"Configure the mode before use","paragraphs":["New endpoints default to delegated identity. Changing mode can affect endpoints across the workspace, cancel queries and remove some SQL metadata. Configure and validate the desired mode before using dependent workloads."]},
+        {"heading":"Configure the mode before use","paragraphs":["New endpoints default to delegated identity. Switching modes interrupts SQL endpoints across the workspace and can remove SQL roles and metadata."],"sources":["s35"]},
         {"heading":"Views and table policies","paragraphs":["In user's identity mode, a view also follows the underlying OneLake table policies."]}
       ],
       "sources":["s3","s5"],"related":["lh-delegated","lh-user","lh-policy"]
@@ -331,7 +344,7 @@ SOFTWARE.
       "sections":[
         {"heading":"Entry, identity and authority","bullets":["Entry: Fabric Read, inherited or shared.","Data: broad ReadData or granular SQL permissions on selected objects.","SQL authorizes the querying principal; the item owner's identity reads OneLake.","Authority on this route: SQL GRANT/REVOKE/DENY, roles and supported RLS/CLS/DDM."]},
         {"heading":"Example: a public view","paragraphs":["Grant Read on the item and SELECT on a public view that excludes a sensitive column. Do not independently grant SELECT on the protected base table.","A view grant need not grant direct base-table access. Verify ownership and actual allow/deny behavior on the target endpoint instead of assuming full SQL Server parity."]},
-        {"heading":"Keep the route distinction","paragraphs":["The end user's OneLake roles are not the authority on this delegated SQL route. The owner still needs source access; shortcuts have additional rules.","Table data remains read-only in a Lakehouse SQL endpoint."]}
+        {"heading":"Keep the route distinction","paragraphs":["The end user's OneLake roles are not the authority on this delegated SQL route. The owner still needs source access.","Table data remains read-only in a Lakehouse SQL endpoint."],"sources":["s36"]}
       ],
       "sources":["s3","s5","s7"],"related":["lh-user","warehouse","effective-access"]
     },
@@ -344,7 +357,7 @@ SOFTWARE.
       "sections":[
         {"heading":"Entry, identity and authority","bullets":["Entry: Read on the associated Fabric item.","Reader data rights: applicable OneLake roles and policies.","Identity: the signed-in user is passed through to OneLake.","Table authority: OneLake RLS/CLS where supported, not table SQL GRANT/REVOKE."]},
         {"heading":"Example: NorthReader","paragraphs":["A narrow role can allow the demo table, North rows and public columns. Verify the effective result across all assigned roles and the supported engine.","A broader overlapping grant can change the result. Column metadata can remain visible even when reading that column is restricted."]},
-        {"heading":"What SQL still controls","paragraphs":["SQL permissions can still protect eligible views, functions and procedures. A view grant does not bypass underlying OneLake table policies.","Security synchronization and role composition are engine-specific. The current documentation includes exceptions affecting elevated roles, so do not substitute Admin testing for a consumer check."]}
+        {"heading":"What SQL still controls","paragraphs":["SQL permissions can still protect eligible views, functions and procedures. A view grant does not bypass underlying OneLake table policies."],"sources":["s29","s30"]}
       ],
       "sources":["s4","s5","s6"],"related":["lh-delegated","lh-policy","lh-engine"]
     },
@@ -439,7 +452,7 @@ SOFTWARE.
       "sections":[
         {"heading":"SSO versus fixed identity","paragraphs":["With SSO, evaluate the querying consumer's required source rights. With a fixed identity and SSO disabled, evaluate the configured identity's source access instead."]},
         {"heading":"Direct Lake has different source-check paths","bullets":["Direct Lake on SQL analytics endpoints checks effective-identity access through SQL.","Direct Lake on OneLake checks through OneLake; OneLake role configuration and feature support apply.","The owner also needs required source access for model framing/refresh operations."]},
-        {"heading":"Model and source policies","paragraphs":["Model RLS/OLS governs model queries. Source authorization also applies according to the connection mode and effective identity.","SQL policies, views and DirectQuery fallback have mode-specific behavior; follow the source-check path for the configured mode."]}
+        {"heading":"Model and source policies","paragraphs":["Model RLS/OLS governs model queries. Source authorization also applies according to the connection mode and effective identity."],"sources":["s37"]}
       ],
       "sources":["s11","s13","s4"],"related":["semantic-model","lh-sql","lh-policy"]
     },
@@ -462,7 +475,7 @@ SOFTWARE.
       "summary":"Viewing, editing, running and monitoring are separate capabilities. The identity used by a job and its rights on sources, sinks and connections must also be evaluated.",
       "sections":[
         {"heading":"Authorize the action and its inputs","paragraphs":["Contributor and higher can execute supported workspace jobs. Supported direct item permissions can also authorize execution.","The notebook, pipeline/job and dataflow topics explain their own viewing, authoring and execution requirements."]},
-        {"heading":"Calling execution APIs","paragraphs":["A client needs the required delegated API scope and the caller needs permission on the target item. The execution identity also needs access to its sources, sinks and connections."]}
+        {"heading":"Calling execution APIs","paragraphs":["The caller needs item permissions and, for delegated calls, the required scope. App-only calls require support for the identity and job type."],"sources":["s33"]}
       ],
       "sources":["s1","s12","s20"],"related":["notebook-item","pipeline-jobs","dataflow-item"]
     },
@@ -474,7 +487,7 @@ SOFTWARE.
       "summary":"Notebook Read/Write/Execute combinations determine View, Edit, Run only and Develop modes. A supported direct Run grant need not promote the consumer across the workspace.",
       "sections":[
         {"heading":"Permission combinations","table":{"headers":["Permissions","Available mode/capability"],"rows":[["Read","View"],["Read + Write","Edit without execution"],["Read + Execute","Run only"],["Read + Write + Execute","Develop"]]}},
-        {"heading":"Execution identity","paragraphs":["Interactive runs use the current user. A pipeline-triggered notebook uses the pipeline's last modified user's identity; schedules have their configured execution context.","Grant the effective reader the required Lakehouse, connection and other source permissions."]}
+        {"heading":"Execution identity","paragraphs":["Interactive runs use the signed-in user. For pipeline runs, check the Notebook activity connection, which can use Workspace Identity. Scheduled runs use the user who created or last updated the schedule."],"sources":["s32"]}
       ],
       "sources":["s12","s1","s20"],"related":["lh-onelake","pipeline-jobs","effective-access"]
     },
@@ -485,7 +498,7 @@ SOFTWARE.
       "previewBullets":["Contributor and higher author pipelines and Spark jobs and execute them.","Viewer can view those items and inspect supported run results.","Copy jobs have their own supported operations; every job needs authorized connections."],
       "summary":"Check the specific item's view, author, execute and monitor capabilities. Supported item/job execution rights do not automatically authorize all sources or connections.",
       "sections":[
-        {"heading":"Run the supported job type","paragraphs":["The job API checks the requested job type, the client's scopes and the caller's privileges on the item. Use the supported operation for the particular pipeline, Spark job or Copy job."]},
+        {"heading":"Run the supported job type","paragraphs":["Use the API for the job type. The Copy job on-demand execution API requires workspace Member or higher."],"sources":["s34"]},
         {"heading":"Check the job's dependencies","bullets":["Execution identity for the trigger and job.","Source and sink data permissions.","Connection use and configured credentials."]},
         {"heading":"Deployment pipelines","paragraphs":["CI/CD deployment pipelines have a separate administration model from the Data pipelines covered here."]}
       ],
@@ -603,7 +616,7 @@ SOFTWARE.
       "previewBullets":["Contributor and higher can author ordinary environments and functions.","Only Admin can update an environment used as the workspace default.","Environment Read allows attaching it; invoking published functions requires Execute."],
       "sections":[
         {"heading":"Share an environment","paragraphs":["Read lets the recipient explore its settings and attach it to a notebook or Spark job. Edit updates its content, and Share lets the recipient share it further."]},
-        {"heading":"Develop and invoke functions","paragraphs":["Write supports Develop mode, testing and publishing. Execute supports invoking published functions in Run only mode or through a supported caller.","Grant access to the data connections and sources used by the function. API callers also need the required delegated scope."]}
+        {"heading":"Develop and invoke functions","paragraphs":["Write supports Develop mode, testing and publishing. Execute supports invoking published functions in Run only mode or through a supported caller.","Grant access to the data connections and sources used by the function."],"sources":["s40"]}
       ],
       "sources":["s2","s20"],"related":["other-items","execution-family","identity"]
     }
@@ -638,7 +651,7 @@ SOFTWARE.
       "sections":[
         {"heading":"Workspace and task","paragraphs":["An Orchestration workspace contains approved notebooks and pipelines; an Engineering workspace contains their source data. Choose direct notebook execution for a Run-only operator, or the pipeline alternative when the operator also needs orchestration authoring."]},
         {"kind":"grants","heading":"Permissions to assign","table":{"headers":["Path / resource","Assignment and scope","What it enables"],"rows":[["Direct notebook route","Read + Execute on the approved notebook","Run only, without permission to edit its code"],["Source Lakehouse","Read on the item plus a OneLake Read role for the required data, assigned to the runtime identity","Read the selected source data through a supported engine"],["Attached environment, if used","Read on that environment","Use its published settings and libraries"],["Referenced connections, if used","Permission to use the configured connection","Connect using its configured identity and credentials"],["Alternative: Data pipeline","Contributor or higher on the Orchestration workspace","Create/edit pipelines as well as run and cancel them"],["Destination, if the job writes data","Required destination write permissions for the runtime identity","Write the intended output"]] }},
-        {"heading":"Which identity accesses the data?","paragraphs":["An interactive notebook run uses the current user. A notebook run as a pipeline activity uses the pipeline's last modified user's identity. A scheduled notebook run uses the user who created or last updated the schedule.","Check the configured connection identity as well. Choose the permissions for the actual execution path, rather than automatically granting every operator broad access to the data workspace."]},
+        {"heading":"Which identity accesses the data?","paragraphs":["Interactive notebook runs use the signed-in user. For pipeline runs, check the Notebook activity connection, which can use Workspace Identity. Scheduled notebook runs use the user who created or last updated the schedule.","Grant source access to the runtime identity, not necessarily the operator."],"sources":["s32"]},
         {"kind":"outcomes","heading":"Result and consequences","bullets":["The direct notebook operator can run approved code while notebook editing stays unavailable.","The pipeline Contributor alternative also allows editing and deleting orchestration items; it is broader than notebook Run only.","Notebook execution alone leaves source, destination and connection permissions unchanged.","A data-access failure can occur after a run starts if its effective identity lacks a required input or output grant."]}
       ],
       "related":["notebook-item","pipeline-jobs","identity","lh-policy","extensible-items"],"sources":["s12","s1","s4","s20","s25"]
