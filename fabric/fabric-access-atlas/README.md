@@ -48,7 +48,7 @@ as ML models, variable libraries, Maps and environments.
 
 ## Scope and limitations
 
-- Reference snapshot: **18 November 2026**. Features and preview behavior can
+- Reference snapshot: **9 December 2026**. Features and preview behavior can
   change; follow the current Microsoft Learn sources linked from each topic.
 - This is a learning and planning aid, not a tenant audit, exhaustive permission
   specification or automatic least-privilege recommendation.
